@@ -106,6 +106,7 @@ ANIM_CSS = """<style>
 @keyframes click{0%,70%,100%{transform:none}78%{transform:scale(.86)}86%{transform:none}}
 @keyframes ripple{0%,68%{opacity:0;transform:scale(.2)}74%{opacity:.9}100%{opacity:0;transform:scale(1.6)}}
 @keyframes fall{from{transform:translateY(0)}to{transform:translateY(var(--p))}}
+@keyframes flow{from{transform:translateX(0)}to{transform:translateX(var(--p))}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes travel{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
 .up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
@@ -120,6 +121,7 @@ ANIM_CSS = """<style>
 .bob{animation:bob 3s ease-in-out infinite}
 .click{transform-box:fill-box;transform-origin:0 0;animation:click 2.8s ease-in-out infinite}
 .ripple{transform-box:fill-box;transform-origin:center;animation:ripple 2.8s ease-out infinite}
+.flow{animation:flow 1.1s linear infinite}
 .fall{animation:fall 1.6s linear infinite}
 .draw{animation:draw 1.4s cubic-bezier(.6,0,.2,1) .2s both}
 .travel{animation:travel 4.5s ease-in-out 1.6s infinite}
@@ -240,7 +242,6 @@ def about_card():
     s.append(f'<text x="{W - 44}" y="{y + rh / 2 + 5}" text-anchor="end" font-family="{MONO}" font-size="12" '
              f'letter-spacing="2" fill="#55555f">IN USE  <tspan font-family="{CJK}" font-size="14" letter-spacing="0">使用中</tspan></text>')
     s.append('</g>')
-    s.append(sheen("cd", 0, 0, W, H, 24, delay=2.5, dur=9))
     s.append("</svg>")
     return "".join(s)
 
@@ -294,7 +295,6 @@ def stack_card():
     H = y - 10
     s = [svg_open(W, H, "Tech stack"), card_bg(W, H), card_header(W, "code", "Tech stack", "02", "STACK", "道具")]
     s += body
-    s.append(sheen("cd", 0, 0, W, H, 24, delay=3.5, dur=9))
     s.append("</svg>")
     return "".join(s)
 
@@ -328,12 +328,16 @@ def luna_tile(x, y, size=60):
     return (f'<g transform="translate({x},{y}) scale({sc:.4f})">'
             f'<defs><mask id="moon" maskUnits="userSpaceOnUse" x="0" y="0" width="56" height="56">'
             f'<rect width="56" height="56" fill="#000"/>'
-            f'<circle cx="23" cy="25" r="15.5" fill="#fff"/><circle cx="33" cy="17.5" r="13" fill="#000"/></mask></defs>'
+            f'<circle cx="23" cy="25" r="15.5" fill="#fff"/><circle cx="33" cy="17.5" r="13" fill="#000"/></mask>'
+            f'<clipPath id="wv"><rect x="11" y="42" width="34" height="12"/></clipPath></defs>'
             f'<rect x="1" y="1" width="54" height="54" rx="11" fill="#111114" stroke="{FG}" stroke-width="1.6"/>'
             f'<g mask="url(#moon)"><g class="fall" style="--p:3px" stroke="{FG}" stroke-width="1.7">{lines}</g></g>'
             f'<path class="tw" d="{star4(38.5, 11.5, 6.2)}" fill="{FG}"/>'
             f'<path class="tw"{d(1.3)} d="{star4(45, 23, 4)}" fill="{FG}"/>'
-            f'<path d="{wave(12, 47.5, 32, amp=2.1, period=8)}" fill="none" stroke="{FG}" stroke-width="1.5" stroke-linecap="round"/>'
+            # the wave scrolls left by one period inside a clip, so it reads as moving water
+            f'<g clip-path="url(#wv)"><g class="flow" style="--p:-8px">'
+            f'<path d="{wave(12, 47.5, 40, amp=2.1, period=8)}" fill="none" stroke="{FG}" stroke-width="1.5" stroke-linecap="round"/>'
+            f'</g></g>'
             f'</g>')
 
 
@@ -356,7 +360,6 @@ def project_card(title, sub, role, kanji, ic, accent=PINK, tile=None):
     s.append(f'<path class="draw" stroke-dasharray="{W - 56}" stroke-dashoffset="{W - 56}" d="M28 188H{W - 28}" stroke="#ffffff" stroke-opacity=".07"/>')
     s.append(f'<g class="up"{d(.45)}><text x="28" y="207" font-family="{MONO}" font-size="11" letter-spacing="1.8" fill="{accent}">{esc(role)}</text>')
     s.append(f'<text x="{W - 28}" y="207" text-anchor="end" font-family="{CJK}" font-size="13" fill="{MUTED}">{esc(kanji)}</text></g>')
-    s.append(sheen("cd", 0, 0, W, H, 24, delay=2 + len(title) % 3, dur=8))
     s.append("</svg>")
     return "".join(s)
 
@@ -483,15 +486,15 @@ def hero_svg():
              f'<defs><clipPath id="av"><path class="spin" style="animation-duration:40s" d="{cookie(130, 130, 117, n=12, a=0.045)}"/></clipPath></defs>'
              f'<path class="spin" style="animation-duration:40s" d="{cookie(130, 130, 128, n=12, a=0.045)}" fill="{PINK}" fill-opacity=".42"/>'
              f'<image href="{av}" x="10" y="10" width="240" height="240" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/></g></g>')
-    # wave under the name (static)
-    s.append(f'<g transform="translate({wx:.1f},{wy:.1f})">'
-             f'<path d="{wave(2, 8, 200)}" fill="none" stroke="{PINK}" stroke-width="1.6" stroke-linecap="round"/></g>')
+    # wave under the name scrolls one period at a time
+    s.append(f'<g transform="translate({wx:.1f},{wy:.1f})"><defs><clipPath id="wv"><rect x="1" y="0" width="198" height="14"/></clipPath></defs>'
+             f'<g clip-path="url(#wv)"><g class="flow" style="--p:-14px;animation-duration:1.4s">'
+             f'<path d="{wave(2, 8, 214)}" fill="none" stroke="{PINK}" stroke-width="1.6" stroke-linecap="round"/></g></g></g>')
     # terminal cursor
     s.append(f'<rect class="blink" x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="{chh:.1f}" fill="{PINK}" fill-opacity=".85"/>')
     # sparkles around the name
     for i, (sx, sy, r) in enumerate([(nx + nw + 16, ny + 6, 7), (nx + nw + 34, ny + 26, 4.5), (nx + nw + 6, ny + 44, 3.2)]):
         s.append(f'<path class="tw"{d(i * .8)} d="{star4(sx, sy, r)}" fill="{FG}" fill-opacity=".9"/>')
-    s.append(sheen("hs", 0, 0, W, H, 28, op=0.07, band=260, delay=1.5, dur=8))
     s.append("</svg>")
     return "".join(s)
 

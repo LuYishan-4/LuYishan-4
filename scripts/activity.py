@@ -300,7 +300,6 @@ def activity_svg(data):
                  f'<tspan fill="{MUTED}">{v * 100 / total:.1f}%</tspan></text></g>')
         lx += wlab
     H = ly + 28
-    s.append(sheen("cd", 0, 0, W, H, 24, delay=3, dur=9))
     return svg_open(W, H, "GitHub activity") + "".join(s) + "</svg>"
 
 
