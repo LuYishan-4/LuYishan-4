@@ -4,10 +4,6 @@
 
 <a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=17&duration=2600&pause=900&color=F2A7BC&center=true&vCenter=true&width=560&lines=C%2B%2B+%C2%B7+Wayland+%C2%B7+KWin+%C2%B7+embedded;building+LunaDash+%E2%80%94+a+Wayland+DE;CTF+player;i+use+cachy+os+btw+%3A%29" alt="typing" /></a>
 
-<img src="https://img.shields.io/badge/Wayland-compositor-16161b?style=flat-square&logo=wayland&logoColor=f2a7bc&labelColor=16161b&color=2a2a31" alt="Wayland" />
-<img src="https://img.shields.io/badge/KDE-KWin%20plugins-16161b?style=flat-square&logo=kde&logoColor=f2a7bc&labelColor=16161b&color=2a2a31" alt="KWin" />
-<img src="https://img.shields.io/badge/CachyOS-btw-16161b?style=flat-square&logo=linux&logoColor=8fd3e0&labelColor=16161b&color=2a2a31" alt="CachyOS" />
-
 <br/><br/>
 
 <img src="./assets/about.svg" width="100%" alt="About me" />
