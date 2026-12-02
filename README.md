@@ -17,6 +17,4 @@
 <a href="https://github.com/LuYishan-4/Animated_UltralightWeb_Cursor"><img src="./assets/project-cursor.svg" width="49%" alt="Animated_UltralightWeb_Cursor" /></a>
 <br/>
 <img src="https://count.getloli.com/@LuYishan-4?name=LuYishan-4&theme=moebooru&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto" alt="Moe Counter" />
-<br/>
-<sub><code>// i use cachy os btw :)</code></sub>
 </div>

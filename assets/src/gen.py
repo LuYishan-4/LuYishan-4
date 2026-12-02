@@ -215,7 +215,7 @@ def about_card():
         ("flag", "CTF player since 2025", "旗"),
     ]
     W, top, rh, gap = 1000, 80, 46, 8
-    H = top + (len(rows) + 1) * (rh + gap) + 14
+    H = top + len(rows) * (rh + gap) + 14
     s = [svg_open(W, H, "About me"), card_bg(W, H)]
     s.append(card_header(W, "user", "About me", "01", "OVERVIEW", "横顔"))
     y = top
@@ -230,18 +230,6 @@ def about_card():
         s.append(f'<text x="{W - 44}" y="{y + rh / 2 + 5}" text-anchor="end" font-family="{CJK}" font-size="14" fill="{MUTED}">{esc(kj)}</text>')
         s.append('</g>')
         y += rh + gap
-    # highlighted "in use" row (the quote)
-    s.append(f'<g class="up"{d(.25 + len(rows) * .12)}>')
-    s.append(f'<rect x="24" y="{y}" width="{W - 48}" height="{rh}" rx="14" fill="{FG}"/>')
-    s.append(sheen("hl", 24, y, W - 48, rh, 14, color=PINK, op=0.55, band=160, delay=1.6, dur=5))
-    s.append(f'<path class="spin" d="{cookie(56, y + rh / 2, 17, n=8, a=0.07)}" fill="{BG}"/>')
-    s.append(logo("cachyos", 46, y + rh / 2 - 10, 20) or icon("check", 47, y + rh / 2 - 9, 18))
-    s.append(f'<text x="86" y="{y + rh / 2 + 5.5}" font-family="{MONO}" font-size="16" font-weight="700" fill="{BG}">'
-             f'<tspan fill="#9a8f95" font-weight="400">// </tspan>i use cachy os btw :)'
-             f'<tspan class="blink" fill="{BG}" font-weight="400"> ▍</tspan></text>')
-    s.append(f'<text x="{W - 44}" y="{y + rh / 2 + 5}" text-anchor="end" font-family="{MONO}" font-size="12" '
-             f'letter-spacing="2" fill="#55555f">IN USE  <tspan font-family="{CJK}" font-size="14" letter-spacing="0">使用中</tspan></text>')
-    s.append('</g>')
     s.append("</svg>")
     return "".join(s)
 
