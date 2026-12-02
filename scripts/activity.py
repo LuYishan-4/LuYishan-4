@@ -56,9 +56,51 @@ def cookie(cx, cy, r, n=8, a=0.07, steps=240):
     return "M" + " L".join(pts) + " Z"
 
 
+# motion: CSS inside the SVG (GitHub plays it in <img>); one animation per element, so nest <g>s
+ANIM_CSS = """<style>
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{fill-opacity:.13}50%{fill-opacity:.32}}
+@keyframes ring{0%,100%{stroke-opacity:1}50%{stroke-opacity:.15}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes flick{0%,100%{transform:none}25%{transform:scale(1.07,.94) rotate(-4deg)}50%{transform:scale(.95,1.06) rotate(3deg)}75%{transform:scale(1.03,.97) rotate(-1deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes sweep{0%{transform:translateX(0)}55%,100%{transform:translateX(var(--d))}}
+.up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.2,.8,.3,1.3) both}
+.fade{animation:fade 1s ease both}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 26s linear infinite}
+.breathe{animation:breathe 3.6s ease-in-out infinite}
+.ring{animation:ring 1.6s ease-in-out infinite}
+.grow{transform-box:fill-box;transform-origin:left center;animation:grow 1.1s cubic-bezier(.2,.7,.2,1) both}
+.flick{transform-box:fill-box;transform-origin:50% 90%;animation:flick 1.3s ease-in-out infinite}
+.bob{animation:bob 3s ease-in-out infinite}
+.sweep{animation:sweep 7s cubic-bezier(.45,0,.55,1) infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>"""
+
+
+def dl(sec):
+    return f' style="animation-delay:{sec:.2f}s"'
+
+
+def sheen(uid, x, y, w, h, r, color="#ffffff", op=0.06, band=220, delay=0.0, dur=7):
+    """A soft diagonal light band that glides across a rounded rect every few seconds."""
+    return (f'<defs><clipPath id="{uid}c"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}"/></clipPath>'
+            f'<linearGradient id="{uid}g" x1="0" x2="1" y1="0" y2="0">'
+            f'<stop offset="0" stop-color="{color}" stop-opacity="0"/>'
+            f'<stop offset=".5" stop-color="{color}" stop-opacity="{op}"/>'
+            f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></linearGradient></defs>'
+            f'<g clip-path="url(#{uid}c)"><g class="sweep" style="--d:{w + band * 2}px;animation-delay:{delay:.2f}s;animation-duration:{dur}s">'
+            f'<rect x="{x - band * 1.5}" y="{y - h}" width="{band}" height="{h * 3}" fill="url(#{uid}g)" '
+            f'transform="rotate(18 {x - band} {y + h / 2})"/></g></g>')
+
+
 def svg_open(w, h, title):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-            f'role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>'
+            f'role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>' + ANIM_CSS +
             f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="24" fill="{BG}" fill-opacity="{BG_A}" stroke="{LINE}"/>')
 
 
@@ -67,12 +109,13 @@ def header(w, icon_name, title, num, label, kanji):
     lab_w = len(lab) * 8.4 + 10
     lx = w - 32 - 40 - 60 - lab_w
     l0, l1 = lx + lab_w, w - 32 - 40
-    return (f'<path d="{cookie(52, 52, 22)}" fill="{PINK}" fill-opacity="0.16"/>'
-            + icon(icon_name, 41, 41, 22)
-            + f'<text x="90" y="62" font-family="{SERIF}" font-size="28" font-weight="600" fill="{FG}">{esc(title)}</text>'
+    return (f'<path class="spin" d="{cookie(52, 52, 22)}" fill="{PINK}" fill-opacity="0.16"/>'
+            + f'<g class="pop"{dl(.1)}>' + icon(icon_name, 41, 41, 22) + '</g>'
+            + f'<g class="up"{dl(.05)}><text x="90" y="62" font-family="{SERIF}" font-size="28" font-weight="600" fill="{FG}">{esc(title)}</text></g>'
+            + f'<g class="fade"{dl(.3)}>'
             + f'<text x="{w - 32}" y="58" text-anchor="end" font-family="{CJK}" font-size="14" fill="{MUTED}">{esc(kanji)}</text>'
             + f'<text x="{lx:.0f}" y="57" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">{esc(lab)}</text>'
-            + f'<path d="M{l0:.0f} 53H{l1:.0f}M{l1:.0f} 48v10" stroke="{MUTED}" stroke-opacity=".55" stroke-width="1"/>')
+            + f'<path d="M{l0:.0f} 53H{l1:.0f}M{l1:.0f} 48v10" stroke="{MUTED}" stroke-opacity=".55" stroke-width="1"/></g>')
 
 
 # ---------- data ----------
@@ -196,11 +239,13 @@ def activity_svg(data):
              ("book", fmt(data["repos"]), "Public repos"), ("users", fmt(data["followers"]), "Followers")]
     for i, (ic, num, lab) in enumerate(tiles):
         x, y = 24 + (i % 2) * 244, 96 + (i // 2) * 112
+        s.append(f'<g class="up"{dl(.2 + i * .1)}>')
         s.append(f'<rect x="{x}" y="{y}" width="232" height="100" rx="16" fill="#ffffff" fill-opacity="0.045"/>')
-        s.append(f'<path d="{cookie(x + 36, y + 38, 17)}" fill="{PINK}" fill-opacity="0.16"/>')
+        s.append(f'<path class="breathe"{dl(i * .7)} d="{cookie(x + 36, y + 38, 17)}" fill="{PINK}" fill-opacity="0.16"/>')
         s.append(icon(ic, x + 27, y + 29, 18))
         s.append(f'<text x="{x + 64}" y="{y + 50}" font-family="{SANS}" font-size="30" font-weight="700" fill="{FG}">{esc(num)}</text>')
         s.append(f'<text x="{x + 20}" y="{y + 82}" font-family="{SANS}" font-size="14" fill="{MUTED}">{esc(lab)}</text>')
+        s.append('</g>')
     # last 21 days, Sunday-first weeks
     cx0, cw, cg, ch, rg = 530, 56, 9, 44, 10
     s.append(f'<text x="{cx0}" y="108" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">LAST 21 DAYS</text>')
@@ -212,18 +257,19 @@ def activity_svg(data):
     for k in range(21):
         d = start + dt.timedelta(days=k)
         x, y = cx0 + (k % 7) * (cw + cg), 144 + (k // 7) * (ch + rg)
+        s.append(f'<g class="pop" style="animation-delay:{.4 + k * .035:.3f}s">')
         if d > today:
             s.append(f'<rect x="{x + .5}" y="{y + .5}" width="{cw - 1}" height="{ch - 1}" rx="11" fill="none" '
-                     f'stroke="#ffffff" stroke-opacity=".16" stroke-dasharray="4 4"/>')
+                     f'stroke="#ffffff" stroke-opacity=".16" stroke-dasharray="4 4"/></g>')
             continue
         c = data["days"].get(d.isoformat(), 0)
         col, op = level_fill(c)
         s.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="11" fill="{col}" fill-opacity="{op}"/>')
         if d == today:
-            s.append(f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{cw + 5}" height="{ch + 5}" rx="13" fill="none" stroke="{FG}" stroke-width="1.5"/>')
+            s.append(f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{cw + 5}" height="{ch + 5}" rx="13" fill="none" stroke="{FG}" stroke-width="1.5" class="ring"/>')
         tc = BG if op >= 0.66 else (FG if c else MUTED)
         s.append(f'<text x="{x + cw / 2}" y="{y + ch / 2 + 4.5}" text-anchor="middle" font-family="{SANS}" font-size="13" '
-                 f'font-weight="600" fill="{tc}"><title>{d.isoformat()}: {c} contributions</title>{d.day}</text>')
+                 f'font-weight="600" fill="{tc}"><title>{d.isoformat()}: {c} contributions</title>{d.day}</text></g>')
     # languages
     y = 348
     s.append(f'<text x="24" y="{y}" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">LANGUAGES ACROSS MY REPOSITORIES</text>')
@@ -241,7 +287,7 @@ def activity_svg(data):
         segw = max(usable * v / total, 10)
         if i == len(top) - 1:
             segw = bx + bw - x
-        s.append(f'<rect x="{x:.1f}" y="{by}" width="{segw:.1f}" height="12" rx="6" fill="{LANG_COLORS[i % len(LANG_COLORS)]}"/>')
+        s.append(f'<rect class="grow" style="animation-delay:{1.0 + i * .12:.2f}s" x="{x:.1f}" y="{by}" width="{segw:.1f}" height="12" rx="6" fill="{LANG_COLORS[i % len(LANG_COLORS)]}"/>')
         x += segw + gap
     lx, ly = 24, by + 42
     for i, (name, v) in enumerate(top):
@@ -249,11 +295,12 @@ def activity_svg(data):
         wlab = len(label) * 8.2 + 34
         if lx + wlab > W - 24:
             lx, ly = 24, ly + 26
-        s.append(f'<circle cx="{lx + 5}" cy="{ly - 5}" r="5" fill="{LANG_COLORS[i % len(LANG_COLORS)]}"/>')
+        s.append(f'<g class="up" style="animation-delay:{1.3 + i * .1:.2f}s"><circle cx="{lx + 5}" cy="{ly - 5}" r="5" fill="{LANG_COLORS[i % len(LANG_COLORS)]}"/>')
         s.append(f'<text x="{lx + 16}" y="{ly}" font-family="{SANS}" font-size="14" fill="{FG2}">{esc(name)} '
-                 f'<tspan fill="{MUTED}">{v * 100 / total:.1f}%</tspan></text>')
+                 f'<tspan fill="{MUTED}">{v * 100 / total:.1f}%</tspan></text></g>')
         lx += wlab
     H = ly + 28
+    s.append(sheen("cd", 0, 0, W, H, 24, delay=3, dur=9))
     return svg_open(W, H, "GitHub activity") + "".join(s) + "</svg>"
 
 
@@ -264,13 +311,17 @@ def streak_svg(data):
     for i, (ic, n, lab) in enumerate([("flame", cur, "Current streak"), ("trophy", longest, "Longest this year")]):
         x, y, w = 24 + i * 482, 96, 470
         hi = i == 0
+        s.append(f'<g class="up"{dl(.2 + i * .15)}>')
         s.append(f'<rect x="{x}" y="{y}" width="{w}" height="102" rx="18" fill="{FG if hi else "#ffffff"}" fill-opacity="{1 if hi else 0.045}"/>')
-        s.append(f'<path d="{cookie(x + 58, y + 51, 28, n=9, a=0.08)}" fill="{BG if hi else PINK}" fill-opacity="{1 if hi else 0.16}"/>')
-        s.append(icon(ic, x + 44, y + 37, 28, color=PINK, sw=1.7))
+        if hi:
+            s.append(sheen("hl", x, y, w, 102, 18, color=PINK, op=0.5, band=180, delay=1.2, dur=5))
+        s.append(f'<path class="spin" d="{cookie(x + 58, y + 51, 28, n=9, a=0.08)}" fill="{BG if hi else PINK}" fill-opacity="{1 if hi else 0.16}"/>')
+        s.append(f'<g class="{"flick" if hi else "bob"}">' + icon(ic, x + 44, y + 37, 28, color=PINK, sw=1.7) + '</g>')
         num = str(n)
         s.append(f'<text x="{x + 106}" y="{y + 56}" font-family="{SANS}" font-size="40" font-weight="700" fill="{BG if hi else FG}">{num}'
                  f'<tspan font-size="18" font-weight="500" dx="8">{"day" if n == 1 else "days"}</tspan></text>')
         s.append(f'<text x="{x + 106}" y="{y + 81}" font-family="{SANS}" font-size="14" fill="{"#55555f" if hi else MUTED}">{esc(lab)}</text>')
+        s.append('</g>')
     s.append("</svg>")
     return "".join(s)
 
