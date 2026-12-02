@@ -157,18 +157,18 @@ def sheen(uid, x, y, w, h, r, color="#ffffff", op=0.06, band=220, delay=0.0, dur
 
 def card_header(w, icon_name, title, num, label, kanji):
     s = []
-    s.append(f'<path class="spin" d="{cookie(52, 52, 22, n=8, a=0.07)}" fill="{PINK}" fill-opacity="0.16"/>')
-    s.append(f'<g class="pop"{d(.1)}>{icon(icon_name, 41, 41, 22)}</g>')
-    s.append(f'<g class="up"{d(.05)}><text x="90" y="62" font-family="{SERIF}" font-size="28" font-weight="600" fill="{FG}">{esc(title)}</text></g>')
+    s.append(f'<path class="spin" d="{cookie(52, 44, 22, n=8, a=0.07)}" fill="{PINK}" fill-opacity="0.16"/>')
+    s.append(f'<g class="pop"{d(.1)}>{icon(icon_name, 41, 33, 22)}</g>')
+    s.append(f'<g class="up"{d(.05)}><text x="90" y="54" font-family="{SERIF}" font-size="28" font-weight="600" fill="{FG}">{esc(title)}</text></g>')
     # right side: "01 · OVERVIEW ──┤ 横顔"
     s.append(f'<g class="fade"{d(.3)}>')
-    s.append(f'<text x="{w - 32}" y="58" text-anchor="end" font-family="{CJK}" font-size="14" fill="{MUTED}">{esc(kanji)}</text>')
+    s.append(f'<text x="{w - 32}" y="50" text-anchor="end" font-family="{CJK}" font-size="14" fill="{MUTED}">{esc(kanji)}</text>')
     lab = f"{num}  {label}"
     lab_w = len(lab) * 8.4 + 10
     lx = w - 32 - 40 - 60 - lab_w
-    s.append(f'<text x="{lx:.0f}" y="57" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">{esc(lab)}</text>')
+    s.append(f'<text x="{lx:.0f}" y="49" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">{esc(lab)}</text>')
     l0, l1 = lx + lab_w, w - 32 - 40
-    s.append(f'<path d="M{l0:.0f} 53H{l1:.0f}M{l1:.0f} 48v10" stroke="{MUTED}" stroke-opacity=".55" stroke-width="1"/>')
+    s.append(f'<path d="M{l0:.0f} 45H{l1:.0f}M{l1:.0f} 40v10" stroke="{MUTED}" stroke-opacity=".55" stroke-width="1"/>')
     s.append('</g>')
     return "".join(s)
 
@@ -214,8 +214,8 @@ def about_card():
         ("chip|frc", "Embedded systems · hardware from FRC robotics", "組込"),
         ("flag", "CTF player since 2025", "旗"),
     ]
-    W, top, rh, gap = 1000, 96, 52, 10
-    H = top + (len(rows) + 1) * (rh + gap) + 18
+    W, top, rh, gap = 1000, 80, 46, 8
+    H = top + (len(rows) + 1) * (rh + gap) + 14
     s = [svg_open(W, H, "About me"), card_bg(W, H)]
     s.append(card_header(W, "user", "About me", "01", "OVERVIEW", "横顔"))
     y = top
@@ -267,8 +267,8 @@ def chip_icon(kind, x, y, delay=0.0):
 def stack_card():
     W = 1000
     groups = [("MAIN", "主力", MAIN), ("TOOLS", "工具", TOOLS)]
-    body, y = [], 104
-    ch, cgap = 40, 10
+    body, y = [], 88
+    ch, cgap = 36, 8
     n = 0
     for label, kj, chips in groups:
         body.append(f'<g class="fade"{d(.2 + n * .05)}>')
@@ -285,14 +285,14 @@ def stack_card():
             body.append(f'<g class="pop"{d(.3 + n * .06)}>')
             body.append(f'<rect x="{x:.1f}" y="{y}" width="{cw:.1f}" height="{ch}" rx="11" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.13"/>')
             # icons breathe one after another, like a slow wave across the chips
-            ic = chip_icon(kind, x + 11, y + 10, delay=n * .3)
+            ic = chip_icon(kind, x + 10, y + (ch - 20) / 2, delay=n * .3)
             body.append(ic if kind.startswith("mono:") else f'<g class="bob"{d(n * .3)}>{ic}</g>')
             body.append(f'<text x="{x + 41:.1f}" y="{y + ch / 2 + 5}" font-family="{SANS}" font-size="15" fill="{FG}">{esc(name)}</text>')
             body.append('</g>')
             x += cw + cgap
             n += 1
-        y += ch + 40
-    H = y - 10
+        y += ch + 30
+    H = y - 8
     s = [svg_open(W, H, "Tech stack"), card_bg(W, H), card_header(W, "code", "Tech stack", "02", "STACK", "道具")]
     s += body
     s.append("</svg>")
@@ -343,41 +343,41 @@ def luna_tile(x, y, size=60):
 
 # ---------- project cards ----------
 def project_card(title, sub, role, kanji, ic, accent=PINK, tile=None):
-    W, H = 490, 220
-    s = [svg_open(W, H + 12, title), card_bg(W, H)]
+    W, H = 490, 190
+    s = [svg_open(W, H + 8, title), card_bg(W, H)]
     if tile:
         s.append(f'<g class="pop"{d(.1)}>{tile}</g>')
     else:
-        s.append(f'<path class="spin" d="{cookie(58, 58, 30, n=6, a=0.09, rot=0.3)}" fill="{accent}" fill-opacity="0.17"/>')
-        s.append(f'<g class="pop"{d(.1)}>{icon(ic, 44, 44, 28, color=accent)}</g>')
-    s.append(f'<g class="fade"{d(.4)}><circle class="breathe" cx="{W - 46}" cy="46" r="20" fill="#ffffff" fill-opacity="0.07"/>')
-    s.append(f'<g class="nudge">{icon("arrow", W - 55, 37, 18, color=FG2)}</g></g>')
+        s.append(f'<path class="spin" d="{cookie(54, 54, 30, n=6, a=0.09, rot=0.3)}" fill="{accent}" fill-opacity="0.17"/>')
+        s.append(f'<g class="pop"{d(.1)}>{icon(ic, 40, 40, 28, color=accent)}</g>')
+    s.append(f'<g class="fade"{d(.4)}><circle class="breathe" cx="{W - 42}" cy="42" r="20" fill="#ffffff" fill-opacity="0.07"/>')
+    s.append(f'<g class="nudge">{icon("arrow", W - 51, 33, 18, color=FG2)}</g></g>')
     fs = 27
     while tw(title, fs, 1.05) > W - 60 and fs > 18:
         fs -= 1
-    s.append(f'<g class="up"{d(.2)}><text x="28" y="140" font-family="{SERIF}" font-size="{fs}" font-weight="600" fill="{FG}">{esc(title)}</text></g>')
-    s.append(f'<g class="up"{d(.3)}><text x="28" y="168" font-family="{SANS}" font-size="15" fill="{MUTED}">{esc(sub)}</text></g>')
-    s.append(f'<path class="draw" stroke-dasharray="{W - 56}" stroke-dashoffset="{W - 56}" d="M28 188H{W - 28}" stroke="#ffffff" stroke-opacity=".07"/>')
-    s.append(f'<g class="up"{d(.45)}><text x="28" y="207" font-family="{MONO}" font-size="11" letter-spacing="1.8" fill="{accent}">{esc(role)}</text>')
-    s.append(f'<text x="{W - 28}" y="207" text-anchor="end" font-family="{CJK}" font-size="13" fill="{MUTED}">{esc(kanji)}</text></g>')
+    s.append(f'<g class="up"{d(.2)}><text x="24" y="118" font-family="{SERIF}" font-size="{fs}" font-weight="600" fill="{FG}">{esc(title)}</text></g>')
+    s.append(f'<g class="up"{d(.3)}><text x="24" y="143" font-family="{SANS}" font-size="15" fill="{MUTED}">{esc(sub)}</text></g>')
+    s.append(f'<path class="draw" stroke-dasharray="{W - 48}" stroke-dashoffset="{W - 48}" d="M24 159H{W - 24}" stroke="#ffffff" stroke-opacity=".07"/>')
+    s.append(f'<g class="up"{d(.45)}><text x="24" y="177" font-family="{MONO}" font-size="11" letter-spacing="1.8" fill="{accent}">{esc(role)}</text>')
+    s.append(f'<text x="{W - 24}" y="177" text-anchor="end" font-family="{CJK}" font-size="13" fill="{MUTED}">{esc(kanji)}</text></g>')
     s.append("</svg>")
     return "".join(s)
 
 
 # ---------- section divider (transparent, LunaDash style) ----------
 def divider(num, label, kanji):
-    W, H = 1000, 40
+    W, H = 1000, 30
     lab = f"{num}  {label}"
     lab_w = len(lab) * 8.6 + 14
     s = [svg_open(W, H, label)]
     l0, l1 = 6 + lab_w, W - 60
-    s.append(f'<g class="up"><text x="6" y="25" font-family="{MONO}" font-size="12.5" letter-spacing="2.6" fill="{MUTED}">{esc(lab)}</text></g>')
-    s.append(f'<path class="draw" stroke-dasharray="{l1 - l0:.0f}" stroke-dashoffset="{l1 - l0:.0f}" d="M{l0:.0f} 20.5H{l1}" stroke="{MUTED}" stroke-opacity=".6"/>')
-    s.append(f'<g class="fade"{d(1.2)}><path d="M{l1} 15v11" stroke="{MUTED}" stroke-opacity=".6"/>')
-    s.append(f'<text x="{W - 6}" y="25" text-anchor="end" font-family="{CJK}" font-size="14" fill="{MUTED}">{esc(kanji)}</text></g>')
+    s.append(f'<g class="up"><text x="6" y="20" font-family="{MONO}" font-size="12.5" letter-spacing="2.6" fill="{MUTED}">{esc(lab)}</text></g>')
+    s.append(f'<path class="draw" stroke-dasharray="{l1 - l0:.0f}" stroke-dashoffset="{l1 - l0:.0f}" d="M{l0:.0f} 15.5H{l1}" stroke="{MUTED}" stroke-opacity=".6"/>')
+    s.append(f'<g class="fade"{d(1.2)}><path d="M{l1} 10v11" stroke="{MUTED}" stroke-opacity=".6"/>')
+    s.append(f'<text x="{W - 6}" y="20" text-anchor="end" font-family="{CJK}" font-size="14" fill="{MUTED}">{esc(kanji)}</text></g>')
     # a small pink spark that runs along the rule
-    s.append(f'<g class="travel" style="--d:{l1 - l0 - 8:.0f}px"><circle cx="{l0 + 4:.0f}" cy="20.5" r="2.4" fill="{PINK}"/>'
-             f'<circle cx="{l0 + 4:.0f}" cy="20.5" r="6" fill="{PINK}" fill-opacity=".18"/></g>')
+    s.append(f'<g class="travel" style="--d:{l1 - l0 - 8:.0f}px"><circle cx="{l0 + 4:.0f}" cy="15.5" r="2.4" fill="{PINK}"/>'
+             f'<circle cx="{l0 + 4:.0f}" cy="15.5" r="6" fill="{PINK}" fill-opacity=".18"/></g>')
     s.append("</svg>")
     return "".join(s)
 
@@ -509,8 +509,8 @@ def main():
     files = {
         "about.svg": about_card(),
         "stack.svg": stack_card(),
-        "project-lunadash.svg": project_card("LunaDash", "A Wayland desktop environment for Linux", "WLROOTS · WAYLAND COMPOSITOR", "机上", "desktop", tile=luna_tile(28, 28, 60)),
-        "project-cursor.svg": project_card("Animated Cursor", "Build your OS cursor with HTML, CSS & JS", "C++20 · QT QUICK · ULTRALIGHT", "矢印", "cursor", tile=cursor_tile(28, 28, 60)),
+        "project-lunadash.svg": project_card("LunaDash", "A Wayland desktop environment for Linux", "WLROOTS · WAYLAND COMPOSITOR", "机上", "desktop", tile=luna_tile(24, 24, 56)),
+        "project-cursor.svg": project_card("Animated Cursor", "Build your OS cursor with HTML, CSS & JS", "C++20 · QT QUICK · ULTRALIGHT", "矢印", "cursor", tile=cursor_tile(24, 24, 56)),
         "divider-projects.svg": divider("04", "PROJECTS", "作品"),
         "hero.svg": hero_svg(),
     }

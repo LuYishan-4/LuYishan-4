@@ -109,13 +109,13 @@ def header(w, icon_name, title, num, label, kanji):
     lab_w = len(lab) * 8.4 + 10
     lx = w - 32 - 40 - 60 - lab_w
     l0, l1 = lx + lab_w, w - 32 - 40
-    return (f'<path class="spin" d="{cookie(52, 52, 22)}" fill="{PINK}" fill-opacity="0.16"/>'
-            + f'<g class="pop"{dl(.1)}>' + icon(icon_name, 41, 41, 22) + '</g>'
-            + f'<g class="up"{dl(.05)}><text x="90" y="62" font-family="{SERIF}" font-size="28" font-weight="600" fill="{FG}">{esc(title)}</text></g>'
+    return (f'<path class="spin" d="{cookie(52, 44, 22)}" fill="{PINK}" fill-opacity="0.16"/>'
+            + f'<g class="pop"{dl(.1)}>' + icon(icon_name, 41, 33, 22) + '</g>'
+            + f'<g class="up"{dl(.05)}><text x="90" y="54" font-family="{SERIF}" font-size="28" font-weight="600" fill="{FG}">{esc(title)}</text></g>'
             + f'<g class="fade"{dl(.3)}>'
-            + f'<text x="{w - 32}" y="58" text-anchor="end" font-family="{CJK}" font-size="14" fill="{MUTED}">{esc(kanji)}</text>'
-            + f'<text x="{lx:.0f}" y="57" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">{esc(lab)}</text>'
-            + f'<path d="M{l0:.0f} 53H{l1:.0f}M{l1:.0f} 48v10" stroke="{MUTED}" stroke-opacity=".55" stroke-width="1"/></g>')
+            + f'<text x="{w - 32}" y="50" text-anchor="end" font-family="{CJK}" font-size="14" fill="{MUTED}">{esc(kanji)}</text>'
+            + f'<text x="{lx:.0f}" y="49" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">{esc(lab)}</text>'
+            + f'<path d="M{l0:.0f} 45H{l1:.0f}M{l1:.0f} 40v10" stroke="{MUTED}" stroke-opacity=".55" stroke-width="1"/></g>')
 
 
 # ---------- data ----------
@@ -238,7 +238,7 @@ def activity_svg(data):
     tiles = [("star", fmt(data["stars"]), "Stars earned"), ("pulse", fmt(this_year), "Contributions this year"),
              ("book", fmt(data["repos"]), "Public repos"), ("users", fmt(data["followers"]), "Followers")]
     for i, (ic, num, lab) in enumerate(tiles):
-        x, y = 24 + (i % 2) * 244, 96 + (i // 2) * 112
+        x, y = 24 + (i % 2) * 244, 80 + (i // 2) * 108
         s.append(f'<g class="up"{dl(.2 + i * .1)}>')
         s.append(f'<rect x="{x}" y="{y}" width="232" height="100" rx="16" fill="#ffffff" fill-opacity="0.045"/>')
         s.append(f'<path class="breathe"{dl(i * .7)} d="{cookie(x + 36, y + 38, 17)}" fill="{PINK}" fill-opacity="0.16"/>')
@@ -248,15 +248,15 @@ def activity_svg(data):
         s.append('</g>')
     # last 21 days, Sunday-first weeks
     cx0, cw, cg, ch, rg = 530, 56, 9, 44, 10
-    s.append(f'<text x="{cx0}" y="108" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">LAST 21 DAYS</text>')
-    s.append(f'<text x="{W - 24}" y="108" text-anchor="end" font-family="{CJK}" font-size="13" fill="{MUTED}">三週</text>')
+    s.append(f'<text x="{cx0}" y="92" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">LAST 21 DAYS</text>')
+    s.append(f'<text x="{W - 24}" y="92" text-anchor="end" font-family="{CJK}" font-size="13" fill="{MUTED}">三週</text>')
     for i, wd in enumerate("SMTWTFS"):
-        s.append(f'<text x="{cx0 + i * (cw + cg) + cw / 2}" y="132" text-anchor="middle" font-family="{MONO}" font-size="11" fill="{MUTED}">{wd}</text>')
+        s.append(f'<text x="{cx0 + i * (cw + cg) + cw / 2}" y="114" text-anchor="middle" font-family="{MONO}" font-size="11" fill="{MUTED}">{wd}</text>')
     today = data["today"]
     start = today - dt.timedelta(days=(today.weekday() + 1) % 7 + 14)
     for k in range(21):
         d = start + dt.timedelta(days=k)
-        x, y = cx0 + (k % 7) * (cw + cg), 144 + (k // 7) * (ch + rg)
+        x, y = cx0 + (k % 7) * (cw + cg), 126 + (k // 7) * (ch + rg)
         s.append(f'<g class="pop" style="animation-delay:{.4 + k * .035:.3f}s">')
         if d > today:
             s.append(f'<rect x="{x + .5}" y="{y + .5}" width="{cw - 1}" height="{ch - 1}" rx="11" fill="none" '
@@ -271,7 +271,7 @@ def activity_svg(data):
         s.append(f'<text x="{x + cw / 2}" y="{y + ch / 2 + 4.5}" text-anchor="middle" font-family="{SANS}" font-size="13" '
                  f'font-weight="600" fill="{tc}"><title>{d.isoformat()}: {c} contributions</title>{d.day}</text></g>')
     # languages
-    y = 348
+    y = 322
     s.append(f'<text x="24" y="{y}" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">LANGUAGES ACROSS MY REPOSITORIES</text>')
     s.append(f'<text x="{W - 24}" y="{y}" text-anchor="end" font-family="{CJK}" font-size="13" fill="{MUTED}">言語</text>')
     langs = sorted(data["langs"].items(), key=lambda kv: -kv[1])
@@ -289,7 +289,7 @@ def activity_svg(data):
             segw = bx + bw - x
         s.append(f'<rect class="grow" style="animation-delay:{1.0 + i * .12:.2f}s" x="{x:.1f}" y="{by}" width="{segw:.1f}" height="12" rx="6" fill="{LANG_COLORS[i % len(LANG_COLORS)]}"/>')
         x += segw + gap
-    lx, ly = 24, by + 42
+    lx, ly = 24, by + 38
     for i, (name, v) in enumerate(top):
         label = f"{name} {v * 100 / total:.1f}%"
         wlab = len(label) * 8.2 + 34
@@ -299,16 +299,16 @@ def activity_svg(data):
         s.append(f'<text x="{lx + 16}" y="{ly}" font-family="{SANS}" font-size="14" fill="{FG2}">{esc(name)} '
                  f'<tspan fill="{MUTED}">{v * 100 / total:.1f}%</tspan></text></g>')
         lx += wlab
-    H = ly + 28
+    H = ly + 22
     return svg_open(W, H, "GitHub activity") + "".join(s) + "</svg>"
 
 
 def streak_svg(data):
-    W, H = 1000, 222
+    W, H = 1000, 202
     _, cur, longest = compute(data)
     s = [svg_open(W, H, "Streak"), header(W, "flame", "Streak", "03", "STREAK", "連続")]
     for i, (ic, n, lab) in enumerate([("flame", cur, "Current streak"), ("trophy", longest, "Longest this year")]):
-        x, y, w = 24 + i * 482, 96, 470
+        x, y, w = 24 + i * 482, 80, 470
         hi = i == 0
         s.append(f'<g class="up"{dl(.2 + i * .15)}>')
         s.append(f'<rect x="{x}" y="{y}" width="{w}" height="102" rx="18" fill="{FG if hi else "#ffffff"}" fill-opacity="{1 if hi else 0.045}"/>')
