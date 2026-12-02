@@ -384,11 +384,9 @@ def divider(num, label, kanji):
 
 # ---------- hero (HTML source -> PNG via headless Chrome) ----------
 def hero_html(base=False):
-    """base=True hides the avatar, wave and cursor (hero.svg draws them animated) and
+    """base=True hides the wave and cursor (hero.svg draws them animated) and
     prints their boxes into the DOM so hero_svg() can line them up."""
     wv = wave(2, 8, 200)
-    ck_outer = cookie(130, 130, 128, n=12, a=0.045)
-    ck_inner = cookie(130, 130, 117, n=12, a=0.045)
     def chip(ic, t):
         png = os.path.join(ICON_DIR, f"{ic}.png")
         if os.path.exists(png):
@@ -402,9 +400,8 @@ html,body{{margin:0;padding:0;background:transparent;width:1000px;height:380px;o
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26%);mask-image:linear-gradient(90deg,transparent 0,#000 26%)}}
 .shade{{position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,22,27,.96) 0%,rgba(22,22,27,.93) 54%,
   rgba(22,22,27,.78) 65%,rgba(22,22,27,.28) 78%,rgba(22,22,27,.04) 90%,rgba(22,22,27,0) 100%)}}
-.av{{position:absolute;left:36px;top:60px;width:260px;height:260px}}
 .shade2{{position:absolute;inset:0;background:linear-gradient(0deg,rgba(22,22,27,.55) 0%,rgba(22,22,27,0) 34%)}}
-.txt{{position:absolute;left:326px;top:48px;color:{FG}}}
+.txt{{position:absolute;left:52px;top:48px;color:{FG}}}
 .lab{{font:500 12px 'DejaVu Sans Mono',monospace;letter-spacing:3px;color:{MUTED}}}
 .lab b{{font:400 13px 'Noto Sans CJK JP';letter-spacing:0;color:{MUTED}}}
 .hi{{margin-top:20px;font:400 21px 'Noto Sans CJK JP';color:{FG2}}}
@@ -415,16 +412,11 @@ html,body{{margin:0;padding:0;background:transparent;width:1000px;height:380px;o
 .chip{{display:inline-flex;align-items:center;gap:8px;padding:7px 13px 7px 10px;border-radius:9px;
   background:rgba(22,22,27,.6);border:1px solid rgba(255,255,255,.12);font:400 14.5px 'Noto Sans CJK JP';color:{FG}}}
 .chip svg,.chip img{{width:16px;height:16px;object-fit:contain}}
-.quote{{position:absolute;left:326px;bottom:30px;font:400 15px 'DejaVu Sans Mono',monospace;color:{FG2}}}
+.quote{{position:absolute;left:52px;bottom:30px;font:400 15px 'DejaVu Sans Mono',monospace;color:{FG2}}}
 .quote i{{font-style:normal;color:{PINK}}}
-.cur{{display:inline-block;width:9px;height:17px;background:{PINK};vertical-align:-3px;margin-left:4px;opacity:.85}}{"body{position:relative}.av,.wave,.cur{visibility:hidden}" if base else ""}
+.cur{{display:inline-block;width:9px;height:17px;background:{PINK};vertical-align:-3px;margin-left:4px;opacity:.85}}{"body{position:relative}.wave,.cur{visibility:hidden}" if base else ""}
 </style></head><body><div class="card">
 <div class="bg"></div><div class="shade"></div><div class="shade2"></div>
-<svg class="av" viewBox="0 0 260 260">
-  <defs><clipPath id="c"><path d="{ck_inner}"/></clipPath></defs>
-  <path d="{ck_outer}" fill="{PINK}" fill-opacity=".42"/>
-  <image href="avatar.jpg" x="10" y="10" width="240" height="240" clip-path="url(#c)" preserveAspectRatio="xMidYMid slice"/>
-</svg>
 <div class="txt">
   <div class="lab"><b>横顔</b> &nbsp;·&nbsp; PROFILE &nbsp;/&nbsp; README.md</div>
   <div class="hi">Hi, I'm</div>
@@ -437,7 +429,7 @@ html,body{{margin:0;padding:0;background:transparent;width:1000px;height:380px;o
 </div>{MEASURE_JS if base else ""}</body></html>"""
 
 
-MEASURE_JS = """<script>document.fonts.ready.then(()=>{const o={};for(const k of ['av','wave','cur','name']){
+MEASURE_JS = """<script>document.fonts.ready.then(()=>{const o={};for(const k of ['wave','cur','name']){
 const r=document.querySelector('.'+k).getBoundingClientRect();o[k]=[r.left,r.top,r.width,r.height]}
 const p=document.createElement('pre');p.id='boxes';p.textContent=JSON.stringify(o);document.body.appendChild(p)})</script>"""
 
@@ -473,19 +465,12 @@ def hero_svg():
                 os.remove(f)
     b64 = lambda raw, mime: f"data:{mime};base64," + base64.b64encode(raw).decode()
     bg = b64(buf.getvalue(), "image/webp")
-    av = b64(open(os.path.join(SRC, "avatar.jpg"), "rb").read(), "image/jpeg")
 
-    ax, ay = box["av"][0], box["av"][1]
     wx, wy = box["wave"][0], box["wave"][1]
     cx, cy, cw, chh = box["cur"]
     nx, ny, nw, nh = box["name"]
     s = [svg_open(W, H, "Hi, I'm LuYishan-4 — i use cachy os btw :)")]
     s.append(f'<image width="{W}" height="{H}" href="{bg}"/>')
-    # avatar: the cookie outline turns slowly while the face stays upright
-    s.append(f'<g transform="translate({ax:.1f},{ay:.1f})"><g class="pop">'
-             f'<defs><clipPath id="av"><path class="spin" style="animation-duration:40s" d="{cookie(130, 130, 117, n=12, a=0.045)}"/></clipPath></defs>'
-             f'<path class="spin" style="animation-duration:40s" d="{cookie(130, 130, 128, n=12, a=0.045)}" fill="{PINK}" fill-opacity=".42"/>'
-             f'<image href="{av}" x="10" y="10" width="240" height="240" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/></g></g>')
     # wave under the name scrolls one period at a time
     s.append(f'<g transform="translate({wx:.1f},{wy:.1f})"><defs><clipPath id="wv"><rect x="1" y="0" width="198" height="14"/></clipPath></defs>'
              f'<g clip-path="url(#wv)"><g class="flow" style="--p:-14px;animation-duration:1.4s">'
@@ -500,7 +485,7 @@ def hero_svg():
 
 
 def main():
-    # avatar crop (face + hair clips + brush lettering behind)
+    # background illustration for the hero
     im = Image.open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(SRC, "original.jpg")).convert("RGB")
     im.resize((2318, round(2318 * im.height / im.width)), Image.LANCZOS).save(os.path.join(SRC, "bg.jpg"), quality=88)
     with open(os.path.join(SRC, "hero.html"), "w") as f:
