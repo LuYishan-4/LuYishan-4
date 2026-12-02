@@ -105,7 +105,6 @@ ANIM_CSS = """<style>
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes click{0%,70%,100%{transform:none}78%{transform:scale(.86)}86%{transform:none}}
 @keyframes ripple{0%,68%{opacity:0;transform:scale(.2)}74%{opacity:.9}100%{opacity:0;transform:scale(1.6)}}
-@keyframes flow{from{transform:translateX(0)}to{transform:translateX(var(--p))}}
 @keyframes fall{from{transform:translateY(0)}to{transform:translateY(var(--p))}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes travel{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
@@ -121,7 +120,6 @@ ANIM_CSS = """<style>
 .bob{animation:bob 3s ease-in-out infinite}
 .click{transform-box:fill-box;transform-origin:0 0;animation:click 2.8s ease-in-out infinite}
 .ripple{transform-box:fill-box;transform-origin:center;animation:ripple 2.8s ease-out infinite}
-.flow{animation:flow 1.1s linear infinite}
 .fall{animation:fall 1.6s linear infinite}
 .draw{animation:draw 1.4s cubic-bezier(.6,0,.2,1) .2s both}
 .travel{animation:travel 4.5s ease-in-out 1.6s infinite}
@@ -330,16 +328,12 @@ def luna_tile(x, y, size=60):
     return (f'<g transform="translate({x},{y}) scale({sc:.4f})">'
             f'<defs><mask id="moon" maskUnits="userSpaceOnUse" x="0" y="0" width="56" height="56">'
             f'<rect width="56" height="56" fill="#000"/>'
-            f'<circle cx="23" cy="25" r="15.5" fill="#fff"/><circle cx="33" cy="17.5" r="13" fill="#000"/></mask>'
-            f'<clipPath id="wv"><rect x="11" y="42" width="34" height="12"/></clipPath></defs>'
+            f'<circle cx="23" cy="25" r="15.5" fill="#fff"/><circle cx="33" cy="17.5" r="13" fill="#000"/></mask></defs>'
             f'<rect x="1" y="1" width="54" height="54" rx="11" fill="#111114" stroke="{FG}" stroke-width="1.6"/>'
             f'<g mask="url(#moon)"><g class="fall" style="--p:3px" stroke="{FG}" stroke-width="1.7">{lines}</g></g>'
             f'<path class="tw" d="{star4(38.5, 11.5, 6.2)}" fill="{FG}"/>'
             f'<path class="tw"{d(1.3)} d="{star4(45, 23, 4)}" fill="{FG}"/>'
-            # the wave scrolls left by one period inside a clip, so it reads as moving water
-            f'<g clip-path="url(#wv)"><g class="flow" style="--p:-8px">'
-            f'<path d="{wave(12, 47.5, 40, amp=2.1, period=8)}" fill="none" stroke="{FG}" stroke-width="1.5" stroke-linecap="round"/>'
-            f'</g></g>'
+            f'<path d="{wave(12, 47.5, 32, amp=2.1, period=8)}" fill="none" stroke="{FG}" stroke-width="1.5" stroke-linecap="round"/>'
             f'</g>')
 
 
