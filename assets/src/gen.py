@@ -489,10 +489,9 @@ def hero_svg():
              f'<defs><clipPath id="av"><path class="spin" style="animation-duration:40s" d="{cookie(130, 130, 117, n=12, a=0.045)}"/></clipPath></defs>'
              f'<path class="spin" style="animation-duration:40s" d="{cookie(130, 130, 128, n=12, a=0.045)}" fill="{PINK}" fill-opacity=".42"/>'
              f'<image href="{av}" x="10" y="10" width="240" height="240" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/></g></g>')
-    # wave under the name scrolls one period at a time
-    s.append(f'<g transform="translate({wx:.1f},{wy:.1f})"><defs><clipPath id="wv"><rect x="1" y="0" width="198" height="14"/></clipPath></defs>'
-             f'<g clip-path="url(#wv)"><g class="flow" style="--p:-14px;animation-duration:1.4s">'
-             f'<path d="{wave(2, 8, 214)}" fill="none" stroke="{PINK}" stroke-width="1.6" stroke-linecap="round"/></g></g></g>')
+    # wave under the name (static)
+    s.append(f'<g transform="translate({wx:.1f},{wy:.1f})">'
+             f'<path d="{wave(2, 8, 200)}" fill="none" stroke="{PINK}" stroke-width="1.6" stroke-linecap="round"/></g>')
     # terminal cursor
     s.append(f'<rect class="blink" x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="{chh:.1f}" fill="{PINK}" fill-opacity=".85"/>')
     # sparkles around the name
