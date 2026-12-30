@@ -234,59 +234,6 @@ def about_card():
     return "".join(s)
 
 
-# ---------- tech stack card ----------
-# ("label", "mono:XX") draws a monogram tile, anything else is an ICONS key
-MAIN = [("C / C++", "mono:C+"), ("C#", "mono:C#"), ("QML", "mono:Q"), ("Python", "mono:Py"), ("TypeScript", "mono:TS"),
-        ("JavaScript", "mono:JS"), ("Java", "mono:Jv"), ("PHP", "mono:<?"), ("Dart", "mono:D"), ("Bash", "mono:$_")]
-TOOLS = [("Git", "branch"), ("Linux", "terminal"), ("Docker", "box"), ("CMake", "wrench"), ("Qt", "mono:Qt"),
-         ("OpenGL", "mono:GL"), ("Nginx", "server")]
-
-
-def chip_icon(kind, x, y, delay=0.0):
-    if kind.startswith("mono:"):
-        t = kind[5:]
-        fs = 9.5 if len(t) == 1 else (8.6 if len(t) == 2 else 7.4)
-        return (f'<rect class="breathe"{d(delay)} x="{x:.1f}" y="{y:.1f}" width="20" height="20" rx="5.5" fill="{PINK}" fill-opacity="0.18"/>'
-                f'<text x="{x + 10:.1f}" y="{y + 13.6:.1f}" text-anchor="middle" font-family="{MONO}" font-size="{fs}" '
-                f'font-weight="700" fill="{PINK}">{esc(t)}</text>')
-    return icon(kind, x + 1, y + 1, 18)
-
-
-def stack_card():
-    W = 1000
-    groups = [("MAIN", "主力", MAIN), ("TOOLS", "工具", TOOLS)]
-    body, y = [], 88
-    ch, cgap = 36, 8
-    n = 0
-    for label, kj, chips in groups:
-        body.append(f'<g class="fade"{d(.2 + n * .05)}>')
-        body.append(f'<text x="32" y="{y}" font-family="{MONO}" font-size="12" letter-spacing="2.4" fill="{MUTED}">{esc(label)}</text>')
-        body.append(f'<text x="{W - 32}" y="{y}" text-anchor="end" font-family="{CJK}" font-size="13" fill="{MUTED}">{esc(kj)}</text>')
-        body.append('</g>')
-        y += 14
-        x = 32
-        for name, kind in chips:
-            cw = tw(name) + 56
-            if x + cw > W - 32:
-                x = 32
-                y += ch + cgap
-            body.append(f'<g class="pop"{d(.3 + n * .06)}>')
-            body.append(f'<rect x="{x:.1f}" y="{y}" width="{cw:.1f}" height="{ch}" rx="11" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.13"/>')
-            # icons breathe one after another, like a slow wave across the chips
-            ic = chip_icon(kind, x + 10, y + (ch - 20) / 2, delay=n * .3)
-            body.append(ic if kind.startswith("mono:") else f'<g class="bob"{d(n * .3)}>{ic}</g>')
-            body.append(f'<text x="{x + 41:.1f}" y="{y + ch / 2 + 5}" font-family="{SANS}" font-size="15" fill="{FG}">{esc(name)}</text>')
-            body.append('</g>')
-            x += cw + cgap
-            n += 1
-        y += ch + 30
-    H = y - 8
-    s = [svg_open(W, H, "Tech stack"), card_bg(W, H), card_header(W, "code", "Tech stack", "02", "STACK", "道具")]
-    s += body
-    s.append("</svg>")
-    return "".join(s)
-
-
 # ---------- LunaDash logo (striped crescent, two sparkles, wave) ----------
 def star4(cx, cy, r):
     k = r * 0.22
@@ -496,11 +443,10 @@ def main():
 
     files = {
         "about.svg": about_card(),
-        "stack.svg": stack_card(),
         "project-lunadash.svg": project_card("LunaDash", "A Wayland desktop environment for Linux", "WLROOTS · WAYLAND COMPOSITOR", "机上", "desktop", tile=luna_tile(24, 24, 56)),
         "project-cursor.svg": project_card("Animated Cursor", "Build your OS cursor with HTML, CSS & JS", "C++20 · QT QUICK · ULTRALIGHT", "矢印", "cursor", tile=cursor_tile(24, 24, 56)),
         "gitlab-link.svg": gitlab_card(),
-        "divider-projects.svg": divider("04", "PROJECTS", "作品"),
+        "divider-projects.svg": divider("03", "PROJECTS", "作品"),
         "hero.svg": hero_svg(),
     }
     for name, content in files.items():

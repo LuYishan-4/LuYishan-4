@@ -233,7 +233,7 @@ def level_fill(c):
 def activity_svg(data):
     W = 1000
     this_year, _, _ = compute(data)
-    s = [header(W, "chart", "GitHub activity", "03", "ACTIVITY", "活動")]
+    s = [header(W, "chart", "GitHub activity", "02", "ACTIVITY", "活動")]
     # stat tiles
     tiles = [("star", fmt(data["stars"]), "Stars earned"), ("pulse", fmt(this_year), "Contributions this year"),
              ("book", fmt(data["repos"]), "Public repos"), ("users", fmt(data["followers"]), "Followers")]
@@ -306,7 +306,7 @@ def activity_svg(data):
 def streak_svg(data):
     W, H = 1000, 202
     _, cur, longest = compute(data)
-    s = [svg_open(W, H, "Streak"), header(W, "flame", "Streak", "03", "STREAK", "連続")]
+    s = [svg_open(W, H, "Streak"), header(W, "flame", "Streak", "02", "STREAK", "連続")]
     for i, (ic, n, lab) in enumerate([("flame", cur, "Current streak"), ("trophy", longest, "Longest this year")]):
         x, y, w = 24 + i * 482, 80, 470
         hi = i == 0
