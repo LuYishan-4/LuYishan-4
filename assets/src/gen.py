@@ -352,6 +352,21 @@ def project_card(title, sub, role, kanji, ic, accent=PINK, tile=None):
     return "".join(s)
 
 
+# ---------- GitLab link (full-width button) ----------
+def gitlab_card():
+    W, H = 1000, 84
+    s = [svg_open(W, H, "GitLab: gitlab.com/LuYishan-4"), card_bg(W, H)]
+    s.append(f'<path class="spin" d="{cookie(56, 42, 24, n=8, a=0.07)}" fill="{PINK}" fill-opacity="0.16"/>')
+    s.append(f'<g class="pop"{d(.1)}>{icon("branch", 45, 31, 22)}</g>')
+    s.append(f'<g class="up"{d(.1)}><text x="98" y="39" font-family="{SERIF}" font-size="22" font-weight="600" fill="{FG}">Find me on GitLab</text>')
+    s.append(f'<text x="98" y="61" font-family="{MONO}" font-size="14" fill="{PINK}">gitlab.com/LuYishan-4</text></g>')
+    s.append(f'<circle class="breathe" cx="{W - 46}" cy="42" r="20" fill="#ffffff" fill-opacity="0.07"/>')
+    s.append(f'<g class="nudge">{icon("arrow", W - 55, 33, 18, color=FG2)}</g>')
+    s.append(sheen("gh", 0, 0, W, H, 24))
+    s.append("</svg>")
+    return "".join(s)
+
+
 # ---------- section divider (transparent, LunaDash style) ----------
 def divider(num, label, kanji):
     W, H = 1000, 30
@@ -484,6 +499,7 @@ def main():
         "stack.svg": stack_card(),
         "project-lunadash.svg": project_card("LunaDash", "A Wayland desktop environment for Linux", "WLROOTS · WAYLAND COMPOSITOR", "机上", "desktop", tile=luna_tile(24, 24, 56)),
         "project-cursor.svg": project_card("Animated Cursor", "Build your OS cursor with HTML, CSS & JS", "C++20 · QT QUICK · ULTRALIGHT", "矢印", "cursor", tile=cursor_tile(24, 24, 56)),
+        "gitlab-link.svg": gitlab_card(),
         "divider-projects.svg": divider("04", "PROJECTS", "作品"),
         "hero.svg": hero_svg(),
     }
